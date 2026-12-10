@@ -157,7 +157,8 @@ body {
   height: 7.32%;
   min-height: 22px;
   flex-shrink: 0;
-  font-size: clamp(7px, 4.4cqw, 20px);
+  font-size: clamp(9px, 6.8cqw, 26px);
+  font-weight: 500;
 }
 
 @media (max-width: 1100px) {
