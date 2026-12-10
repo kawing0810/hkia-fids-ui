@@ -1,0 +1,721 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #0d0d0d;
+  font-family: 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  margin: 0;
+  padding: 10px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.fids-table.zh .bi-zh {
+  font-family: 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  font-weight: 400;
+}
+
+/* 預覽控制列（置於看板上方，緊湊單列） */
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  background: #141414;
+  padding: 4px 8px;
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+}
+
+.p-btn {
+  background: #141414;
+  color: #cccccc;
+  border: 1px solid #333333;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.p-btn.active {
+  background: #00004d;
+  color: #ffcc00;
+  border-color: #ffcc00;
+}
+
+.p-sep {
+  color: #444444;
+  font-size: 12px;
+}
+
+/* 聯屏外框容器 */
+.fids-wall {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.fids-wall.multi-4,
+.fids-wall.multi-5,
+.fids-wall.multi-8 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: min(1760px, 98vw);
+  background: linear-gradient(180deg, #4f545c 0%, #3a3e45 100%);
+  padding: 6px 8px;
+  border: 2px solid #2b2e33;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
+}
+
+.fids-wall.multi-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px 6px;
+  max-width: min(1900px, 99vw);
+}
+
+.fids-wall.multi-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: #0a0a0a;
+  border: 2px solid #141414;
+  max-width: min(1920px, 99vw);
+}
+
+.fids-wall.multi-4 .fids-container.portrait,
+.fids-wall.multi-5 .fids-container.portrait,
+.fids-wall.multi-8 .fids-container.portrait {
+  width: 100%;
+  max-width: 100%;
+  border-width: 2px;
+  padding: 0.9cqh 0.9cqw 0.9cqh;
+}
+
+.fids-wall.multi-8 .fids-container.portrait {
+  border-width: 0;
+  padding: 0.6cqh 0.45cqw 0.6cqh;
+}
+
+/* T1 8 屏兩端宣導資訊屏 */
+.poster-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #dceeff 0%, #9ad0ff 55%, #55a9ff 100%);
+  color: #002060;
+  padding: 0 !important;
+}
+
+.poster-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5cqh 4cqw 3cqh;
+  text-align: center;
+}
+
+.poster-hotline-box {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 6px;
+  padding: 2.2cqh 3cqw;
+  box-shadow: 0 2px 8px rgba(0, 32, 96, 0.15);
+}
+
+.poster-hotline-label {
+  font-size: clamp(6px, 4.4cqw, 16px);
+  font-weight: 700;
+  color: #003580;
+  line-height: 1.3;
+}
+
+.poster-hotline-num {
+  font-size: clamp(9px, 8.5cqw, 30px);
+  font-weight: 700;
+  color: #001c55;
+  margin-top: 0.6cqh;
+}
+
+.poster-notice {
+  background: #00a859;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 2.2cqh 3cqw;
+  font-size: clamp(6px, 4.3cqw, 15px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.poster-time-bar {
+  height: 7.32%;
+  min-height: 22px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  .fids-wall.multi-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.fids-wall.multi-4.t2-frameless {
+  gap: 2px;
+  padding: 3px;
+  background: #0a0a0a;
+  border: 2px solid #141414;
+}
+
+.fids-wall.multi-4.t2-frameless .fids-container.portrait {
+  border-width: 0;
+  padding: 0.7cqh 0.6cqw 0.7cqh;
+}
+
+.fids-container.t2-single {
+  border-width: 1px;
+  padding: 0.8cqh 0.7cqw 0.8cqh;
+}
+
+@media (max-width: 640px) {
+  .fids-wall.multi-4,
+  .fids-wall.multi-5,
+  .fids-wall.multi-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+/* 第 4 面底部藍底「現在時間 / Time Now」列（精準等於 2 行資料高度） */
+.fids-table thead tr {
+  height: 4.56%;
+}
+
+.fids-table tbody tr {
+  height: 3.40%;
+}
+
+.fids-table tbody tr.time-now-tr {
+  height: 6.80%;
+  background-color: #001489 !important;
+}
+
+.fids-table tbody td.time-now-td {
+  padding: 0 !important;
+  vertical-align: middle;
+  background-color: #001489;
+}
+
+.fids-time-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.2cqw;
+  width: 100%;
+  height: 100%;
+  background-color: #001489;
+  color: #eab300;
+  font-size: clamp(9px, 5.8cqw, 28px);
+  line-height: 1.15;
+}
+
+.fids-time-bar .bi-box {
+  width: auto;
+  overflow: visible;
+}
+
+.fids-time-bar .bi-layer {
+  overflow: visible;
+}
+
+.fids-time-bar .time-digits {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 看板主容器：貼合真實機場 9:16 直向商用 LCD 螢幕尺寸比例與緊湊邊框 */
+.fids-container {
+  background-color: #000000;
+  border: 3px solid #181818;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+  width: 100%;
+  max-width: 1040px;
+  padding: 1.2cqh 1.2cqw 1.2cqh;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.fids-container.portrait {
+  width: min(540px, calc((100vh - 64px) * 9 / 16));
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+}
+
+.fids-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* 表頭：純黑底、琥珀黃字、隨螢幕寬度等比縮放 */
+.fids-table thead th {
+  background-color: #000000;
+  color: #eab300;
+  font-size: clamp(6.5px, 3.75cqw, 18px);
+  font-weight: 400;
+  text-align: left;
+  padding: 0.35cqh 0.5cqw 0.55cqh;
+  border-bottom: 1px solid #1e1e1e;
+  white-space: nowrap;
+}
+
+/* 5 欄實拍比例：Time 12.5% | Flight 17% | Destination 33.5% | Gate 8.5% | Status 28.5% */
+.col-time   { width: 12.5%; }
+.col-flight { width: 17%; }
+.col-city   { width: 33.5%; }
+.col-gate   { width: 8.5%; text-align: right !important; padding-left: 0 !important; padding-right: 0.7cqw !important; overflow: visible; }
+.col-status { width: 28.5%; padding-left: 0.8cqw !important; }
+
+/* T1 報到區 6 欄比例：Time 12% | Flight 16% | Aisle 8.5% | Destination 27% | Gate 8% | Status 28.5% */
+.fids-table.mode-checkin thead th {
+  font-size: clamp(6px, 3.55cqw, 16.5px);
+}
+
+.fids-table.mode-checkin tbody td {
+  font-size: clamp(6px, 3.35cqw, 15.5px);
+}
+
+.fids-table.mode-checkin .col-time   { width: 12%; }
+.fids-table.mode-checkin .col-flight { width: 16%; }
+.fids-table.mode-checkin .col-aisle  { width: 8.5%; text-align: left !important; padding-left: 0.4cqw !important; padding-right: 0.6cqw !important; overflow: visible; }
+.fids-table.mode-checkin .col-city   { width: 27%; }
+.fids-table.mode-checkin .col-gate   { width: 8%; }
+.fids-table.mode-checkin .col-status { width: 28.5%; }
+
+.fids-table.mode-checkin thead th.col-aisle .bi-layer,
+.fids-table.mode-checkin thead th.col-status,
+.fids-table.mode-checkin thead th.col-status .bi-layer {
+  text-align: left !important;
+}
+
+/* 隔行換色：深藍 #000c52 與純黑 #000000 */
+.fids-table tbody tr:nth-child(odd) {
+  background-color: #000c52;
+}
+
+.fids-table tbody tr:nth-child(even) {
+  background-color: #000000;
+}
+
+.fids-table tbody td {
+  padding: 0 0.5cqw;
+  font-size: clamp(6.5px, 3.75cqw, 18px);
+  line-height: 1.25;
+  color: #ffffff;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fids-table tbody td.time {
+  color: #e5b800;
+  font-weight: 400;
+  padding-right: 4px;
+  text-overflow: clip;
+}
+
+/* 聯營航班左側垂直括線（第 1 行從字頂向下連到底，第 2 行從頂向下連到字底，中間無縫銜接） */
+.fids-table tbody td.flight {
+  padding-left: 0;
+  position: relative;
+}
+
+.fids-table tbody td.flight .flight-code {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 0.9cqw;
+  line-height: 1.05;
+}
+
+.fids-table tbody td.flight.codeshare-first::before,
+.fids-table tbody td.flight.codeshare-second::before,
+.fids-table tbody td.city.multicity-first::before,
+.fids-table tbody td.city.multicity-second::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background-color: #e0e0e0;
+}
+
+.fids-table tbody td.flight.codeshare-first::before,
+.fids-table tbody td.city.multicity-first::before {
+  top: 18%;
+  bottom: 0;
+}
+
+.fids-table tbody td.flight.codeshare-second::before,
+.fids-table tbody td.city.multicity-second::before {
+  top: 0;
+  bottom: 18%;
+}
+
+/* 多航點聯營（如 MU 204 西安 / MF 9034 鄂爾多斯）：目的地左側同樣有幼白直線 */
+.fids-table tbody td.city.multicity-first,
+.fids-table tbody td.city.multicity-second {
+  padding-left: 0;
+  position: relative;
+}
+
+.fids-table tbody td.city.multicity-first .bi-box,
+.fids-table tbody td.city.multicity-second .bi-box {
+  padding-left: 0.9cqw;
+  height: 100%;
+  align-items: center;
+}
+
+/* 多組聯營航班向上滾動容器 */
+.codeshare-ticker {
+  height: 1.25em;
+  max-height: 1.25em;
+  overflow: hidden;
+  padding-left: 0.9cqw;
+}
+
+.codeshare-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.codeshare-track .flight-code {
+  display: block !important;
+  height: 1.25em !important;
+  line-height: 1.25em !important;
+  padding-left: 0 !important;
+  border-left: none !important;
+  flex-shrink: 0;
+}
+
+/* 閘口 / 段數 / 大堂：各列獨立金黃橘色方塊（緊貼三位數寬度、1px 隔行線） */
+.fids-table tbody td.gate-cell,
+.fids-table tbody td.aisle-cell {
+  padding: 0 0.7cqw 1px 0.4cqw;
+  vertical-align: stretch;
+  height: 1px;
+}
+
+.gate-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  background-color: #eab000;
+  color: #000000;
+  font-weight: 400;
+  padding: 0 0.35cqw;
+  line-height: 1.05;
+}
+
+/* T1 / T2 報到區頂部標題橫幅 */
+.checkin-banner {
+  background-color: #eab000;
+  color: #000000;
+  font-size: clamp(9px, 6.8cqw, 28px);
+  font-weight: 500;
+  line-height: 1.22;
+  padding: 0.5cqh 0.6cqw;
+  margin-bottom: 0.3cqh;
+  text-align: center;
+}
+
+.checkin-banner.t1-banner {
+  background-color: #199be0;
+}
+
+.checkin-banner .bi-layer {
+  text-align: center;
+}
+
+/* T1 / T2 報到區：26 行（第 4 面 24 行 + 2 行時間列）精準對齊 */
+.fids-table.mode-t2 thead tr,
+.fids-table.mode-checkin thead tr {
+  height: 4.8%;
+}
+
+.fids-table.mode-t2 tbody tr,
+.fids-table.mode-checkin tbody tr {
+  height: 3.66%;
+}
+
+.fids-table.mode-t2 tbody tr.time-now-tr,
+.fids-table.mode-checkin tbody tr.time-now-tr {
+  height: 7.32%;
+}
+
+/* T2 2026 報到區：6 欄字級略小以容納行段與完整狀態，行段（Q,R）與閘口均為橘黃色方塊 */
+.fids-table.mode-t2 thead th {
+  font-size: clamp(6px, 3.55cqw, 16.5px);
+}
+
+.fids-table.mode-t2 tbody td {
+  font-size: clamp(6px, 3.35cqw, 15.5px);
+}
+
+.fids-table.mode-t2 .col-time   { width: 12%; }
+.fids-table.mode-t2 .col-flight { width: 16%; }
+.fids-table.mode-t2 .col-aisle  { width: 9.5%; text-align: center !important; padding-left: 0.4cqw !important; padding-right: 0.6cqw !important; overflow: visible; }
+.fids-table.mode-t2 .col-city   { width: 26%; }
+.fids-table.mode-t2 .col-gate   { width: 8%; }
+.fids-table.mode-t2 .col-status { width: 28.5%; }
+
+.fids-table.mode-t2 thead th.col-aisle .bi-layer {
+  text-align: center;
+}
+
+.fids-table.mode-t2 thead th.col-status,
+.fids-table.mode-t2 thead th.col-status .bi-layer {
+  text-align: left !important;
+}
+
+.fids-table.mode-t2 tbody td.aisle-cell {
+  padding: 0 0.7cqw 1px 0.4cqw;
+}
+
+.fids-table.mode-t2 tbody td.aisle-cell .gate-box {
+  justify-content: flex-start;
+  padding-left: 0.4cqw;
+  background-color: #eab000;
+}
+
+.fids-table.mode-t2 tbody td.gate-cell .gate-box {
+  background-color: #eab000;
+}
+
+/* 報到區 6 欄模式：天藍色方塊 */
+.fids-table.mode-checkin tbody td.aisle-cell {
+  padding: 0 0.7cqw 1px 0.4cqw;
+}
+
+.fids-table.mode-checkin tbody td.aisle-cell .gate-box {
+  justify-content: flex-start;
+  background-color: #199be0;
+  padding-left: 0.4cqw;
+}
+
+.fids-table.mode-checkin tbody td.gate-cell .gate-box {
+  background-color: #199be0;
+}
+
+/* 狀態文字與顏色 */
+.fids-table tbody td.status {
+  padding-left: 4px;
+}
+
+.status-red {
+  color: #e62e25;
+  font-weight: 400;
+}
+
+.status-white {
+  color: #ffffff;
+}
+
+.status-boarding {
+  color: #e8e8e8;
+}
+
+.status-green {
+  color: #2ecc71;
+}
+
+.status-est {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 4px;
+  color: #e8e8e8;
+}
+
+/* 雙層疊加切換：底層舊語言從左被裁切，上層新語言從左揭開（1300ms linear 同步） */
+.bi-box {
+  display: grid;
+  width: 100%;
+  overflow: visible;
+}
+
+.bi-layer {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fids-table thead th .bi-box,
+.fids-table thead th .bi-layer {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.fids-table thead th.col-gate .bi-layer,
+.fids-table.mode-checkin thead th.col-aisle .bi-layer {
+  text-align: right;
+}
+
+.fids-table thead th.col-status,
+.fids-table thead th.col-status .bi-layer {
+  text-align: center !important;
+}
+
+.bi-zh {
+  font-family: 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  font-weight: 400;
+}
+
+/* 靜態語言狀態 */
+.fids-table.en .bi-zh,
+.fids-time-bar.en .bi-zh,
+.checkin-banner.en .bi-zh {
+  visibility: hidden;
+}
+.fids-table.en .bi-en,
+.fids-time-bar.en .bi-en,
+.checkin-banner.en .bi-en {
+  visibility: visible;
+  z-index: 2;
+}
+
+.fids-table.zh .bi-en,
+.fids-time-bar.zh .bi-en,
+.checkin-banner.zh .bi-en {
+  visibility: hidden;
+}
+.fids-table.zh .bi-zh,
+.fids-time-bar.zh .bi-zh,
+.checkin-banner.zh .bi-zh {
+  visibility: visible;
+  z-index: 2;
+}
+
+@keyframes wipe-in-ltr {
+  0%   { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes wipe-out-ltr {
+  0%   { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* 切換至中文：舊英文在底層被向右裁掉，新中文在上層從左向右揭開 */
+.fids-table.lang-to-zh .bi-en,
+.fids-time-bar.lang-to-zh .bi-en,
+.checkin-banner.lang-to-zh .bi-en {
+  visibility: visible;
+  z-index: 1;
+  animation: wipe-out-ltr 1300ms linear forwards;
+}
+.fids-table.lang-to-zh .bi-zh,
+.fids-time-bar.lang-to-zh .bi-zh,
+.checkin-banner.lang-to-zh .bi-zh {
+  visibility: visible;
+  z-index: 2;
+  animation: wipe-in-ltr 1300ms linear forwards;
+}
+
+/* 切換至英文：舊中文在底層被向右裁掉，新英文在上層從左向右揭開 */
+.fids-table.lang-to-en .bi-zh,
+.fids-time-bar.lang-to-en .bi-zh,
+.checkin-banner.lang-to-en .bi-zh {
+  visibility: visible;
+  z-index: 1;
+  animation: wipe-out-ltr 1300ms linear forwards;
+}
+.fids-table.lang-to-en .bi-en,
+.fids-time-bar.lang-to-en .bi-en,
+.checkin-banner.lang-to-en .bi-en {
+  visibility: visible;
+  z-index: 2;
+  animation: wipe-in-ltr 1300ms linear forwards;
+}
+
+/* 換日第一班航班 Time 欄：時間 ↔ 日期 (DD/MM) 1300ms 切換動畫 */
+.date-flip-box {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+}
+
+.date-flip-box .df-layer {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.date-flip-box.show-time .df-date { visibility: hidden; }
+.date-flip-box.show-time .df-time { visibility: visible; z-index: 2; }
+
+.date-flip-box.show-date .df-time { visibility: hidden; }
+.date-flip-box.show-date .df-date { visibility: visible; z-index: 2; }
+
+.date-flip-box.to-date .df-time {
+  visibility: visible;
+  z-index: 1;
+  animation: wipe-out-ltr 1300ms linear forwards;
+}
+.date-flip-box.to-date .df-date {
+  visibility: visible;
+  z-index: 2;
+  animation: wipe-in-ltr 1300ms linear forwards;
+}
+
+.date-flip-box.to-time .df-date {
+  visibility: visible;
+  z-index: 1;
+  animation: wipe-out-ltr 1300ms linear forwards;
+}
+.date-flip-box.to-time .df-time {
+  visibility: visible;
+  z-index: 2;
+  animation: wipe-in-ltr 1300ms linear forwards;
+}
+
+@keyframes fids-wipe-ltr {
+  0%   { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+.fids-table.page-animating tbody tr td .time-text,
+.fids-table.page-animating tbody tr td .flight-code,
+.fids-table.page-animating tbody tr td .gate-text,
+.fids-table.page-animating tbody tr td .bi-box {
+  display: inline-block;
+  animation: fids-wipe-ltr 1300ms linear both;
+}
+
+.fids-table.page-animating tbody tr td .bi-box {
+  display: grid;
+}
+
+@media (max-width: 560px) {
+  .fids-table thead th,
+  .fids-table tbody td {
+    font-size: 13.5px;
+    padding: 2px 2px;
+  }
+}

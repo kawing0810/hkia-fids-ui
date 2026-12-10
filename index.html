@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HKIA FIDS — 現實香港機場看板還原</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="preview-bar">
+    <button class="p-btn active" data-mode="departures">離港(禁區 5欄)</button>
+    <button class="p-btn" data-mode="departures-checkin">T1 報到區(6欄)</button>
+    <button class="p-btn" data-mode="t2-checkin">T2 報到區(2026)</button>
+    <button class="p-btn" data-mode="arrivals">抵港(5欄)</button>
+    <span class="p-sep">|</span>
+    <button class="p-btn active" data-lang="en">English</button>
+    <button class="p-btn" data-lang="zh">繁體中文</button>
+    <button class="p-btn" data-lang="auto">雙語輪播</button>
+    <span class="p-sep">|</span>
+    <button class="p-btn active" id="toggle-portrait">單面 9:16</button>
+    <button class="p-btn" id="toggle-multi">聯屏模式</button>
+    <button class="p-btn" id="next-page">換頁 (1/2)</button>
+    <span class="p-sep">|</span>
+    <button class="p-btn" id="toggle-live">HKIA 即時數據</button>
+  </div>
+
+  <div class="fids-wall" id="fids-wall"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
