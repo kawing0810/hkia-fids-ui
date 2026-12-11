@@ -167,6 +167,85 @@ body {
   }
 }
 
+/* 接機大堂大屏 (Arrival Hall)：7 欄 × 上下各 8 行 + 最右側 Hall B 宣導直屏 */
+.fids-wall.arrival-hall {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) 0.85fr;
+  gap: 3px;
+  padding: 6px 8px;
+  max-width: min(1920px, 99vw);
+  background: linear-gradient(180deg, #4f545c 0%, #3a3e45 100%);
+  border: 3px solid #2b2e33;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
+}
+
+.arrival-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.arrival-block {
+  background-color: #000000;
+  border: 1px solid #181818;
+  padding: 0.4cqh 0.4cqw;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.arrival-block .fids-table {
+  height: auto;
+}
+
+.arrival-block .fids-table thead th,
+.arrival-block .fids-table tbody td {
+  font-size: clamp(5.5px, 4.15cqw, 13.5px);
+  line-height: 1.18;
+  padding: 0 0.4cqw;
+}
+
+.arrival-block .fids-table thead th {
+  padding-top: 0.3em;
+  padding-bottom: 0.35em;
+}
+
+.arrival-block .col-time   { width: 13.5%; }
+.arrival-block .col-flight { width: 18%; }
+.arrival-block .col-city   { width: 32%; }
+.arrival-block .col-gate   { width: 8%; }
+.arrival-block .col-status { width: 28.5%; }
+
+.arrival-endcap {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+  container-type: inline-size;
+  border: 1px solid #181818 !important;
+}
+
+.arrival-hall-badge {
+  background: #141414;
+  color: #ffffff;
+  font-size: clamp(9px, 14cqw, 24px);
+  font-weight: 700;
+  text-align: center;
+  padding: 0.5em 0.3em;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 1200px) {
+  .fids-wall.arrival-hall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .fids-wall.arrival-hall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .fids-wall.multi-4.t2-frameless {
   gap: 2px;
   padding: 3px;

@@ -41,6 +41,18 @@
         zh: ["預計", timeZh]
       };
     }
+    const enLower = (enText || "").toLowerCase();
+    if (enLower.startsWith("at gate") || enLower.startsWith("landed")) {
+      const mEn = (enText || "").match(/^(.*?)\s+(\d{2}:\d{2})/);
+      const mZh = (zhText || "").match(/^(.*?)\s*(\d{2}:\d{2})/);
+      if (mEn) {
+        return {
+          split: true,
+          en: [mEn[1].trim(), mEn[2]],
+          zh: [mZh ? mZh[1].trim() : mEn[1].trim(), mZh ? mZh[2] : mEn[2]]
+        };
+      }
+    }
     return { en: enText || "", zh: zhText || "" };
   }
 
@@ -209,7 +221,26 @@
       return pages.length > 0 ? pages : [[]];
     }
 
-    // 聯屏模式：前幾面各 28 行（報到區含橫幅為 26 行），只有明確帶 timebar 的最後一面少 2 行
+    // 聯屏模式：前幾面各 28 行（報到區含橫幅為 26 行、接機大堂每塊 8 行），只有明確帶 timebar 的最後一面少 2 行
+    if (overrideMode === "arrival-hall") {
+      for (let p = 0; p < panelCount; p++) {
+        const current = [];
+        let lines = 0;
+        while (idx < rows.length) {
+          const rowLines = Math.max(
+            Math.min(2, Math.max(1, rows[idx].flights.length)),
+            Array.isArray(rows[idx].cities) && rows[idx].cities.length > 1 ? 2 : 1
+          );
+          if (lines + rowLines > 8 && current.length > 0) break;
+          current.push(rows[idx]);
+          lines += rowLines;
+          idx++;
+        }
+        pages.push(current);
+      }
+      return pages;
+    }
+
     const lastHasTimeBar = overrideMode !== "t1-4only" && overrideMode !== "t2-2only";
     for (let p = 0; p < panelCount; p++) {
       const limit = (p === panelCount - 1 && lastHasTimeBar) ? (hasBanner ? 24 : LAST_PANEL_MAX_LINES) : maxLines;
@@ -259,7 +290,7 @@
         : `
           <th class="col-time">${biCell("Time", "時間")}</th>
           <th class="col-flight">${biCell("Flight", "航班")}</th>
-          <th class="col-city">${biCell("Origin", "出發地")}</th>
+          <th class="col-city">${biCell("From", "出發地")}</th>
           <th class="col-gate">${biCell("Hall", "大堂")}</th>
           <th class="col-status">${biCell("Status", "現況")}</th>
         `);
@@ -308,12 +339,13 @@
 
         let statusHtml = "";
         if (isFirst) {
-          if (row.statusClass === "status-est" && Array.isArray(row.status.en)) {
+          if ((row.statusClass === "status-est" || row.status.split) && Array.isArray(row.status.en)) {
             const [labelEn, tEn] = row.status.en;
             const [labelZh, tZh] = row.status.zh;
+            const clsName = row.statusClass === "status-green" ? "status-est status-green" : "status-est";
             statusHtml = biCell(
-              `<div class="status-est"><span>${labelEn}</span><span>${tEn}</span></div>`,
-              `<div class="status-est"><span>${labelZh}</span><span>${tZh}</span></div>`
+              `<div class="${clsName}"><span>${labelEn}</span><span>${tEn}</span></div>`,
+              `<div class="${clsName}"><span>${labelZh}</span><span>${tZh}</span></div>`
             );
           } else {
             statusHtml = biCell(
@@ -444,18 +476,59 @@
     `;
   }
 
+  function buildArrivalEndcapHtml() {
+    return `
+      <div class="fids-container poster-screen arrival-endcap">
+        <div class="poster-body">
+          <div class="poster-hotline-box">
+            <div class="poster-hotline-label">機場熱線<br/>Airport Hotline</div>
+            <div class="poster-hotline-num">2181 8888</div>
+          </div>
+          <div class="poster-notice">
+            接機大堂<br/>Arrival Hall<br/>
+            <span style="font-size:0.85em;opacity:0.95;">請於黃線後等候旅客</span>
+          </div>
+        </div>
+        <div class="arrival-hall-badge">Hall B</div>
+      </div>
+    `;
+  }
+
   function render() {
     wallMarkedNextDay = false;
     const isT1Multi8 = isMulti && mode === "departures-checkin";
     const isT2Multi4 = isMulti && mode === "t2-checkin";
     const isDepMulti5 = isMulti && mode === "departures";
+    const isArrHall = isMulti && mode === "arrivals";
     wall.className = isMulti
-      ? (isT1Multi8
-        ? "fids-wall multi-8"
-        : (isDepMulti5
-          ? "fids-wall multi-5"
-          : (isT2Multi4 ? "fids-wall multi-4 t2-frameless" : "fids-wall multi-4")))
+      ? (isArrHall
+        ? "fids-wall arrival-hall"
+        : (isT1Multi8
+          ? "fids-wall multi-8"
+          : (isDepMulti5
+            ? "fids-wall multi-5"
+            : (isT2Multi4 ? "fids-wall multi-4 t2-frameless" : "fids-wall multi-4"))))
       : "fids-wall";
+
+    if (isArrHall) {
+      // 接機大堂大屏：7 欄 × 上下各 8 行（共 14 區塊）+ 最右側 Hall B 宣導直屏
+      const blocks = paginatePanels(getActiveRows("arrivals"), 14, "arrival-hall");
+      let colsHtml = "";
+      for (let c = 0; c < 7; c++) {
+        const topBlock = buildPanelHtml(blocks[c * 2] || [], 8, false, "arrivals")
+          .replace('class="fids-container portrait"', 'class="arrival-block"')
+          .replace('class="fids-container"', 'class="arrival-block"');
+        const botBlock = buildPanelHtml(blocks[c * 2 + 1] || [], 8, false, "arrivals")
+          .replace('class="fids-container portrait"', 'class="arrival-block"')
+          .replace('class="fids-container"', 'class="arrival-block"');
+        colsHtml += `<div class="arrival-col">${topBlock}${botBlock}</div>`;
+      }
+      wall.innerHTML = colsHtml + buildArrivalEndcapHtml();
+      if (nextPageBtn) {
+        nextPageBtn.style.display = "none";
+      }
+      return;
+    }
 
     if (isT1Multi8) {
       // 最新 T1 報到區 8 屏聯屏：左宣導屏 + 4 面 T1（各 26 行）+ 2 面 T2（各 26 行）+ 右宣導屏
