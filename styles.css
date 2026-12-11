@@ -249,6 +249,7 @@ body {
 }
 
 .arrival-endcap .poster-body {
+  flex: 1 1 auto !important;
   padding: 5cqw 4cqw;
   gap: 4cqw;
 }
@@ -268,11 +269,11 @@ body {
 }
 
 .arrival-endcap .fids-time-bar.poster-time-bar {
-  height: auto;
-  min-height: 0;
-  flex: 0 0 auto;
-  padding: 0.4em 0.3em;
-  font-size: clamp(7px, 7.5cqw, 15px);
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 0.35em 0.3em;
+  font-size: clamp(8px, 8.5cqw, 16px);
 }
 
 .arrival-endcap .poster-hotline-box,
