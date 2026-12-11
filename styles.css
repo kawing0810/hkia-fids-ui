@@ -699,7 +699,7 @@ body {
 
 .status-yellow,
 .status-est.status-yellow {
-  color: #eab300;
+  color: #fff000;
 }
 
 /* 雙層疊加切換：底層舊語言從左被裁切，上層新語言從左揭開（1300ms linear 同步） */
