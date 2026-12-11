@@ -480,21 +480,21 @@
   function buildArrivalEndcapHtml() {
     return `
       <div class="fids-container poster-screen arrival-endcap">
-        <div class="poster-body">
-          <div class="poster-hotline-box">
-            <div class="poster-hotline-label">機場熱線<br/>Airport Hotline</div>
-            <div class="poster-hotline-num">2181 8888</div>
+        <div class="poster-body arrival-belongings-poster">
+          <div class="poster-hkia-mark" aria-hidden="true">
+            <svg viewBox="0 0 80 32" width="100%" height="100%">
+              <path d="M8 22 C24 8, 42 8, 56 18 C62 12, 68 10, 74 11 C64 15, 58 21, 52 25 C40 16, 25 16, 8 22 Z" fill="#ffffff" opacity="0.92"/>
+              <path d="M16 14 C28 5, 42 5, 53 13 C42 9, 29 9, 16 14 Z" fill="#9fd0ff" opacity="0.85"/>
+            </svg>
           </div>
-          <div class="poster-notice">
-            接機大堂<br/>Arrival Hall<br/>
-            <span style="font-size:0.85em;opacity:0.95;">請於黃線後等候旅客</span>
-          </div>
+          <div class="poster-belongings-zh">請小心看管<br/>您的財物</div>
+          <div class="poster-belongings-en">Please take care of<br/>your belongings</div>
         </div>
         <div class="fids-time-bar poster-time-bar ${currentLang}">
           ${biCell("Time Now", "現在時間")}
           <span class="time-digits">${getHktTime()}</span>
         </div>
-        <div class="arrival-hall-badge">Hall B</div>
+        <div class="arrival-hall-badge">Hall A</div>
       </div>
     `;
   }
