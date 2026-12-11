@@ -490,6 +490,10 @@
             <span style="font-size:0.85em;opacity:0.95;">請於黃線後等候旅客</span>
           </div>
         </div>
+        <div class="fids-time-bar poster-time-bar ${currentLang}">
+          ${biCell("Time Now", "現在時間")}
+          <span class="time-digits">${getHktTime()}</span>
+        </div>
         <div class="arrival-hall-badge">Hall B</div>
       </div>
     `;
