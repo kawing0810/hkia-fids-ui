@@ -249,8 +249,30 @@ body {
 }
 
 .arrival-endcap .poster-body {
-  padding: 6cqw 4cqw;
-  gap: 5cqw;
+  padding: 5cqw 4cqw;
+  gap: 4cqw;
+}
+
+.arrival-endcap .poster-hotline-box,
+.arrival-endcap .poster-notice {
+  padding: 4cqw 3cqw;
+}
+
+.arrival-endcap .poster-hotline-label,
+.arrival-endcap .poster-notice {
+  font-size: clamp(6px, 6.5cqw, 14px);
+}
+
+.arrival-endcap .poster-hotline-num {
+  font-size: clamp(9px, 11cqw, 24px);
+}
+
+.arrival-endcap .fids-time-bar.poster-time-bar {
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 0.4em 0.3em;
+  font-size: clamp(7px, 7.5cqw, 15px);
 }
 
 .arrival-endcap .poster-hotline-box,
