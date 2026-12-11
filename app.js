@@ -93,13 +93,58 @@
     });
   }
 
+  function timeToMinutes(hhmm) {
+    const m = /^(\d{2}):(\d{2})$/.exec((hhmm || "").trim());
+    if (!m) return null;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  }
+
+  function shouldKeepTodayRow(row, nowTime, isArrival) {
+    const nowMin = timeToMinutes(nowTime);
+    const schedMin = timeToMinutes(row.time);
+    const rawEn = (Array.isArray(row.status.en) ? row.status.en.join(" ") : (row.status.en || "")).toLowerCase();
+
+    if (!isArrival) {
+      // 已起飛航班不顯示
+      if (rawEn.startsWith("dep")) return false;
+      // 尚未到預定時間者保留
+      if (schedMin !== null && nowMin !== null && schedMin >= nowMin) return true;
+      // 已過預定時間但仍未起飛（延誤 Est、Boarding、Final Call、Gate Closed、Gate Change）：持續顯示
+      if (row.statusClass === "status-est") {
+        const estMin = timeToMinutes(Array.isArray(row.status.en) ? row.status.en[1] : "");
+        return estMin === null || nowMin === null || estMin >= nowMin - 15;
+      }
+      if (rawEn.includes("board") || rawEn.includes("final") || rawEn.includes("gate") || rawEn.includes("delay")) {
+        return true;
+      }
+      // 取消航班於預定時間後保留 30 分鐘
+      if (rawEn.includes("cancel") && schedMin !== null && nowMin !== null) {
+        return nowMin - schedMin <= 30;
+      }
+      return false;
+    }
+
+    // 抵港模式：預定時間未到、預計到達、或已泊位/著陸 30 分鐘內保留
+    if (schedMin !== null && nowMin !== null && schedMin >= nowMin) return true;
+    if (row.statusClass === "status-est") {
+      const estMin = timeToMinutes(Array.isArray(row.status.en) ? row.status.en[1] : "");
+      return estMin === null || nowMin === null || estMin >= nowMin - 15;
+    }
+    const actMatch = rawEn.match(/\d{2}:\d{2}/);
+    const actMin = actMatch ? timeToMinutes(actMatch[0]) : schedMin;
+    if (actMin !== null && nowMin !== null) {
+      return nowMin - actMin <= 30;
+    }
+    return false;
+  }
+
   function mapLiveResponse(payload, isArrival) {
     const todayRows = mapFlightDay(payload.en, payload.zh, payload.date, isArrival, null);
     const nextDateLabel = formatShortDate(payload.tomorrow);
     const nextRows = mapFlightDay(payload.enNext, payload.zhNext, payload.tomorrow, isArrival, nextDateLabel);
     const nowTime = getHktTime();
 
-    const upcomingToday = todayRows.filter(r => r.time >= nowTime);
+    const upcomingToday = todayRows.filter(r => shouldKeepTodayRow(r, nowTime, isArrival));
     const combined = [...upcomingToday, ...nextRows];
     return combined.length > 0 ? combined : todayRows;
   }
