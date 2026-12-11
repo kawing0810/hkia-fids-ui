@@ -236,8 +236,8 @@ const FIDS_DATA = {
     { time: "08:30", flights: ["HX 604"], aisle: "Q,R", city: { en: "Tokyo/NRT", zh: "東京/成田" }, gate: "", statusClass: "status-white", status: { en: "", zh: "" } }
   ],
   arrivals: [
-    { time: "18:35", flights: ["CX 521", "JL 7039"], city: { en: "Tokyo/NRT", zh: "東京/成田" }, gate: "A", statusClass: "status-green", status: { en: "At Gate 18:32", zh: "抵達停機位 18:32" } },
-    { time: "18:45", flights: ["SQ 894"], city: { en: "Singapore", zh: "新加坡" }, gate: "B", statusClass: "status-white", status: { en: "Landed 18:40", zh: "已著陸 18:40" } },
+    { time: "18:35", flights: ["CX 521", "JL 7039"], city: { en: "Tokyo/NRT", zh: "東京/成田" }, gate: "A", statusClass: "status-yellow", status: { split: true, en: ["At gate", "18:32"], zh: ["到閘口", "18:32"] } },
+    { time: "18:45", flights: ["SQ 894"], city: { en: "Singapore", zh: "新加坡" }, gate: "B", statusClass: "status-yellow", status: { split: true, en: ["Landed", "18:40"], zh: ["降落於", "18:40"] } },
     { time: "19:00", flights: ["CI 909", "KL 4909"], city: { en: "Taipei", zh: "台北" }, gate: "A", statusClass: "status-est", status: { en: ["Est", "19:18"], zh: ["預計", "19:18"] } },
     { time: "19:15", flights: ["BA 027"], city: { en: "London/LHR", zh: "倫敦/希斯路" }, gate: "B", statusClass: "status-white", status: { en: "", zh: "" } },
     { time: "19:30", flights: ["UO 687"], city: { en: "Osaka/Kansai", zh: "大阪/關西" }, gate: "", statusClass: "status-red", status: { en: "Cancelled", zh: "取消" } }

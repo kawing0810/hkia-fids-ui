@@ -697,6 +697,11 @@ body {
   color: #e8e8e8;
 }
 
+.status-yellow,
+.status-est.status-yellow {
+  color: #eab300;
+}
+
 /* 雙層疊加切換：底層舊語言從左被裁切，上層新語言從左揭開（1300ms linear 同步） */
 .bi-box {
   display: grid;

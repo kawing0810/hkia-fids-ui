@@ -24,6 +24,9 @@
     if (s.startsWith("est") || s.startsWith("預計")) {
       return "status-est";
     }
+    if (s.startsWith("at gate") || s.startsWith("landed") || s.startsWith("到閘口") || s.startsWith("降落於")) {
+      return "status-yellow";
+    }
     if (s.startsWith("dep")) {
       return "status-green";
     }
@@ -343,7 +346,7 @@
           if ((row.statusClass === "status-est" || row.status.split) && Array.isArray(row.status.en)) {
             const [labelEn, tEn] = row.status.en;
             const [labelZh, tZh] = row.status.zh;
-            const clsName = row.statusClass === "status-green" ? "status-est status-green" : "status-est";
+            const clsName = row.statusClass === "status-est" ? "status-est" : `status-est ${row.statusClass}`;
             statusHtml = biCell(
               `<div class="${clsName}"><span>${labelEn}</span><span>${tEn}</span></div>`,
               `<div class="${clsName}"><span>${labelZh}</span><span>${tZh}</span></div>`
