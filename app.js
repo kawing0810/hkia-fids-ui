@@ -136,7 +136,7 @@
       return false;
     }
 
-    // 抵港模式：預定時間未到、預計到達、或已泊位/著陸 30 分鐘內保留
+    // 抵港模式：預定時間未到、預計到達、或已泊位/著陸 30 分鐘內保留（排除昨日提前到站如 23:45）
     if (schedMin !== null && nowMin !== null && schedMin >= nowMin) return true;
     if (row.statusClass === "status-est") {
       const estMin = timeToMinutes(Array.isArray(row.status.en) ? row.status.en[1] : "");
@@ -145,7 +145,8 @@
     const actMatch = rawEn.match(/\d{2}:\d{2}/);
     const actMin = actMatch ? timeToMinutes(actMatch[0]) : schedMin;
     if (actMin !== null && nowMin !== null) {
-      return nowMin - actMin <= 30;
+      const diff = nowMin - actMin;
+      return diff >= -5 && diff <= 30;
     }
     return false;
   }
