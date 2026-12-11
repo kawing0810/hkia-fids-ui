@@ -448,8 +448,13 @@
     wallMarkedNextDay = false;
     const isT1Multi8 = isMulti && mode === "departures-checkin";
     const isT2Multi4 = isMulti && mode === "t2-checkin";
+    const isDepMulti5 = isMulti && mode === "departures";
     wall.className = isMulti
-      ? (isT1Multi8 ? "fids-wall multi-8" : (isT2Multi4 ? "fids-wall multi-4 t2-frameless" : "fids-wall multi-4"))
+      ? (isT1Multi8
+        ? "fids-wall multi-8"
+        : (isDepMulti5
+          ? "fids-wall multi-5"
+          : (isT2Multi4 ? "fids-wall multi-4 t2-frameless" : "fids-wall multi-4")))
       : "fids-wall";
 
     if (isT1Multi8) {
@@ -472,10 +477,11 @@
     const activeRows = getActiveRows();
     const hasBanner = mode === "t2-checkin" || mode === "departures-checkin";
     if (isMulti) {
-      const panels = paginatePanels(activeRows, 4);
+      const panelCount = isDepMulti5 ? 5 : 4;
+      const panels = paginatePanels(activeRows, panelCount);
       wall.innerHTML = panels
         .map((panelRows, i) => {
-          const isLast = i === 3;
+          const isLast = i === panelCount - 1;
           const panelMax = isLast ? (hasBanner ? 24 : LAST_PANEL_MAX_LINES) : (hasBanner ? 26 : MAX_LINES_PER_PAGE);
           return buildPanelHtml(panelRows, panelMax, isLast);
         })
