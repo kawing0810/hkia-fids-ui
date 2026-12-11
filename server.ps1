@@ -41,19 +41,21 @@ while ($Listener.IsListening) {
       $arrival = if ($Req.QueryString["arrival"] -eq "true") { "true" } else { "false" }
       $today = (Get-Date).ToString("yyyy-MM-dd")
       $tomorrow = (Get-Date).AddDays(1).ToString("yyyy-MM-dd")
-      $urlEn = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$today&lang=en&cargo=false&arrival=$arrival"
-      $urlZh = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$today&lang=zh_HK&cargo=false&arrival=$arrival"
-      $urlEnNext = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$tomorrow&lang=en&cargo=false&arrival=$arrival"
-      $urlZhNext = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$tomorrow&lang=zh_HK&cargo=false&arrival=$arrival"
+      $ts = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+      $urlEn = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$today&lang=en&cargo=false&arrival=$arrival&_=$ts"
+      $urlZh = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$today&lang=zh_HK&cargo=false&arrival=$arrival&_=$ts"
+      $urlEnNext = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$tomorrow&lang=en&cargo=false&arrival=$arrival&_=$ts"
+      $urlZhNext = "https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date=$tomorrow&lang=zh_HK&cargo=false&arrival=$arrival&_=$ts"
 
       try {
-        $enJson = (Invoke-WebRequest -Uri $urlEn -UseBasicParsing -TimeoutSec 15).Content
-        $zhJson = (Invoke-WebRequest -Uri $urlZh -UseBasicParsing -TimeoutSec 15).Content
+        $hdrs = @{ "Cache-Control" = "no-cache"; "Pragma" = "no-cache" }
+        $enJson = (Invoke-WebRequest -Uri $urlEn -Headers $hdrs -UseBasicParsing -TimeoutSec 15).Content
+        $zhJson = (Invoke-WebRequest -Uri $urlZh -Headers $hdrs -UseBasicParsing -TimeoutSec 15).Content
         $enNextJson = "[]"
         $zhNextJson = "[]"
         try {
-          $enNextJson = (Invoke-WebRequest -Uri $urlEnNext -UseBasicParsing -TimeoutSec 10).Content
-          $zhNextJson = (Invoke-WebRequest -Uri $urlZhNext -UseBasicParsing -TimeoutSec 10).Content
+          $enNextJson = (Invoke-WebRequest -Uri $urlEnNext -Headers $hdrs -UseBasicParsing -TimeoutSec 10).Content
+          $zhNextJson = (Invoke-WebRequest -Uri $urlZhNext -Headers $hdrs -UseBasicParsing -TimeoutSec 10).Content
         } catch {}
         $payload = "{`"date`":`"$today`",`"tomorrow`":`"$tomorrow`",`"arrival`":$arrival,`"en`":$enJson,`"zh`":$zhJson,`"enNext`":$enNextJson,`"zhNext`":$zhNextJson}"
         $bytes = [System.Text.Encoding]::UTF8.GetBytes($payload)

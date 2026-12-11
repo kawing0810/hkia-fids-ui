@@ -6,10 +6,14 @@ function getHktDateString(offsetDays = 0) {
 
 async function fetchJsonSafe(url) {
   try {
-    const resp = await fetch(url, {
+    const bust = `${url}&_=${Date.now()}`;
+    const resp = await fetch(bust, {
+      cache: "no-store",
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; HKIA-FIDS-UI/1.0)",
-        "Accept": "application/json"
+        "Accept": "application/json",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache"
       }
     });
     if (!resp.ok) return [];
