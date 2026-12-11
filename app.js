@@ -422,7 +422,7 @@
       : (isCheckin
         ? `<div class="checkin-banner t1-banner ${currentLang}">${biCell("Terminal 1 Check-in", "一號客運大樓航班登記")}</div>`
         : "");
-    const modeClass = isT2 ? " mode-t2" : (isCheckin ? " mode-checkin" : "");
+    const modeClass = isT2 ? " mode-t2" : (isCheckin ? " mode-checkin" : (activeMode === "arrivals" ? " mode-arrivals" : ""));
     const portraitClass = (isPortrait || isMulti) ? " portrait" : "";
     const t2SingleClass = (!isMulti && isT2) ? " t2-single" : "";
 
@@ -598,7 +598,11 @@
     const banners = wall.querySelectorAll(".checkin-banner");
 
     tables.forEach(t => {
-      const cls = t.classList.contains("mode-t2") ? " mode-t2" : (t.classList.contains("mode-checkin") ? " mode-checkin" : "");
+      const cls = t.classList.contains("mode-t2")
+        ? " mode-t2"
+        : (t.classList.contains("mode-checkin")
+          ? " mode-checkin"
+          : (t.classList.contains("mode-arrivals") ? " mode-arrivals" : ""));
       t.dataset.modeCls = cls;
       t.className = `fids-table ${currentLang}${cls}`;
     });

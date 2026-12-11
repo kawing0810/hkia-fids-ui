@@ -734,6 +734,13 @@ body {
   text-align: center !important;
 }
 
+.arrival-block thead th.col-status,
+.arrival-block thead th.col-status .bi-layer,
+.fids-table.mode-arrivals thead th.col-status,
+.fids-table.mode-arrivals thead th.col-status .bi-layer {
+  text-align: left !important;
+}
+
 .bi-zh {
   font-family: 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
   font-weight: 400;
