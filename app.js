@@ -442,21 +442,28 @@
     return /^[P-W]/i.test((row.aisle || "").trim());
   }
 
+  function isGateClosed(row) {
+    const en = (Array.isArray(row.status?.en) ? row.status.en.join(" ") : (row.status?.en || "")).toLowerCase();
+    const zh = (Array.isArray(row.status?.zh) ? row.status.zh.join(" ") : (row.status?.zh || ""));
+    return en.includes("gate closed") || zh.includes("閘口關閉");
+  }
+
   function getActiveRows(targetMode) {
     const m = targetMode || mode;
+    let rows = FIDS_DATA[m];
     if (useLiveData) {
       const key = m === "arrivals" ? "arrivals" : "departures";
       if (Array.isArray(liveCache[key]) && liveCache[key].length > 0) {
         if (m === "t2-checkin") {
-          return liveCache[key].filter(isT2Flight);
+          rows = liveCache[key].filter(isT2Flight);
+        } else if (m === "departures-checkin") {
+          rows = liveCache[key].filter(r => !isT2Flight(r));
+        } else {
+          rows = liveCache[key];
         }
-        if (m === "departures-checkin") {
-          return liveCache[key].filter(r => !isT2Flight(r));
-        }
-        return liveCache[key];
       }
     }
-    return FIDS_DATA[m];
+    return m === "departures" ? rows.filter(r => !isGateClosed(r)) : rows;
   }
 
   function buildPosterHtml() {
