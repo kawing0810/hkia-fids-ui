@@ -24,7 +24,7 @@
     if (s.startsWith("est") || s.startsWith("預計")) {
       return "status-est";
     }
-    if (s.startsWith("dep") || s.startsWith("at gate") || s.startsWith("landed")) {
+    if (s.startsWith("dep")) {
       return "status-green";
     }
     return "status-white";

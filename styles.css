@@ -213,8 +213,21 @@ body {
 .arrival-block .col-time   { width: 13.5%; }
 .arrival-block .col-flight { width: 18%; }
 .arrival-block .col-city   { width: 32%; }
-.arrival-block .col-gate   { width: 8%; }
-.arrival-block .col-status { width: 28.5%; }
+.arrival-block .col-gate   { width: 8%; text-align: center !important; padding-right: 0.5cqw !important; }
+.arrival-block .col-status { width: 28.5%; padding-left: 0.5cqw !important; }
+
+.arrival-block thead th.col-gate .bi-layer {
+  text-align: center !important;
+}
+
+.arrival-block thead th.col-status,
+.arrival-block thead th.col-status .bi-layer {
+  text-align: left !important;
+}
+
+.arrival-block tbody td.gate-cell .gate-box {
+  justify-content: center;
+}
 
 .arrival-endcap {
   width: 100% !important;
@@ -222,6 +235,16 @@ body {
   aspect-ratio: auto !important;
   container-type: inline-size;
   border: 1px solid #181818 !important;
+}
+
+.arrival-endcap .poster-body {
+  padding: 6cqw 4cqw;
+  gap: 5cqw;
+}
+
+.arrival-endcap .poster-hotline-box,
+.arrival-endcap .poster-notice {
+  padding: 5cqw 3cqw;
 }
 
 .arrival-hall-badge {
