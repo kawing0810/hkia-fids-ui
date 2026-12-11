@@ -44,12 +44,12 @@
     const enLower = (enText || "").toLowerCase();
     if (enLower.startsWith("at gate") || enLower.startsWith("landed")) {
       const mEn = (enText || "").match(/^(.*?)\s+(\d{2}:\d{2})/);
-      const mZh = (zhText || "").match(/^(.*?)\s*(\d{2}:\d{2})/);
       if (mEn) {
+        const zhLabel = enLower.startsWith("at gate") ? "到閘口" : "降落於";
         return {
           split: true,
           en: [mEn[1].trim(), mEn[2]],
-          zh: [mZh ? mZh[1].trim() : mEn[1].trim(), mZh ? mZh[2] : mEn[2]]
+          zh: [zhLabel, mEn[2]]
         };
       }
     }
