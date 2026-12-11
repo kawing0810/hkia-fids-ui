@@ -170,7 +170,7 @@ body {
 /* 接機大堂大屏 (Arrival Hall)：7 欄 × 上下各 8 行 + 最右側 Hall B 宣導直屏 */
 .fids-wall.arrival-hall {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr)) 0.85fr;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) 0.65fr;
   gap: 3px;
   padding: 6px 8px;
   max-width: min(1920px, 99vw);
@@ -182,39 +182,50 @@ body {
 .arrival-col {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
 .arrival-block {
   background-color: #000000;
   border: 1px solid #181818;
-  padding: 0.4cqh 0.4cqw;
-  container-type: inline-size;
+  padding: 0.5cqw 0.45cqw;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  container-type: size;
   overflow: hidden;
 }
 
 .arrival-block .fids-table {
-  height: auto;
+  height: 100%;
+}
+
+.arrival-block .fids-table thead tr {
+  height: 11.2%;
+}
+
+.arrival-block .fids-table tbody tr {
+  height: 11.1%;
 }
 
 .arrival-block .fids-table thead th,
 .arrival-block .fids-table tbody td {
-  font-size: clamp(5.5px, 4.15cqw, 13.5px);
-  line-height: 1.18;
+  font-size: clamp(5.5px, 4.05cqw, 14px);
+  line-height: 1.15;
   padding: 0 0.4cqw;
 }
 
 .arrival-block .fids-table thead th {
-  padding-top: 0.3em;
-  padding-bottom: 0.35em;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .arrival-block .col-time   { width: 13.5%; }
 .arrival-block .col-flight { width: 18%; }
-.arrival-block .col-city   { width: 32%; }
+.arrival-block .col-city   { width: 30.5%; }
 .arrival-block .col-gate   { width: 8%; text-align: center !important; padding-right: 0.5cqw !important; }
-.arrival-block .col-status { width: 28.5%; padding-left: 0.5cqw !important; }
+.arrival-block .col-status { width: 30%; padding-left: 0.5cqw !important; }
 
 .arrival-block thead th.col-gate .bi-layer {
   text-align: center !important;
