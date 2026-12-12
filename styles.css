@@ -282,6 +282,7 @@ body {
   color: rgba(255, 255, 255, 0.92);
 }
 
+.arrival-endcap .fids-time-bar,
 .arrival-endcap .fids-time-bar.poster-time-bar {
   height: auto !important;
   min-height: 0 !important;

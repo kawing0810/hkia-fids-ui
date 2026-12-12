@@ -606,7 +606,11 @@
       t.dataset.modeCls = cls;
       t.className = `fids-table ${currentLang}${cls}`;
     });
-    timeBars.forEach(b => { b.className = `fids-time-bar ${currentLang}`; });
+    timeBars.forEach(b => {
+      const isPoster = b.classList.contains("poster-time-bar");
+      b.dataset.isPoster = isPoster ? "1" : "";
+      b.className = `fids-time-bar${isPoster ? " poster-time-bar" : ""} ${currentLang}`;
+    });
     banners.forEach(b => {
       const isT1 = b.classList.contains("t1-banner");
       b.className = `checkin-banner${isT1 ? " t1-banner" : ""} ${currentLang}`;
@@ -617,7 +621,10 @@
     tables.forEach(t => {
       t.className = `fids-table ${currentLang}${t.dataset.modeCls || ""} ${animClass}`;
     });
-    timeBars.forEach(b => { b.className = `fids-time-bar ${currentLang} ${animClass}`; });
+    timeBars.forEach(b => {
+      const isPoster = b.dataset.isPoster === "1" || b.classList.contains("poster-time-bar");
+      b.className = `fids-time-bar${isPoster ? " poster-time-bar" : ""} ${currentLang} ${animClass}`;
+    });
     banners.forEach(b => {
       const isT1 = b.classList.contains("t1-banner");
       b.className = `checkin-banner${isT1 ? " t1-banner" : ""} ${currentLang} ${animClass}`;
