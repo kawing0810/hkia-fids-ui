@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HKIA FIDS" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>HKIA FIDS — 現實香港機場看板還原</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212d" />
+  <link rel="stylesheet" href="styles.css?v=20261212e" />
 </head>
 <body>
   <div class="preview-bar">
@@ -23,6 +29,7 @@
     <button class="p-btn active" id="toggle-portrait">單面 9:16</button>
     <button class="p-btn" id="toggle-multi">聯屏模式</button>
     <button class="p-btn" id="next-page">換頁 (1/2)</button>
+    <button class="p-btn" id="toggle-hall" style="display:none;">Hall A</button>
     <span class="p-sep">|</span>
     <button class="p-btn" id="toggle-live">HKIA 即時數據</button>
     <span class="p-sep">|</span>
@@ -32,6 +39,6 @@
   <div class="fids-wall" id="fids-wall"></div>
 
   <script src="data.js?v=20261211d"></script>
-  <script src="app.js?v=20261212d"></script>
+  <script src="app.js?v=20261212e"></script>
 </body>
 </html>

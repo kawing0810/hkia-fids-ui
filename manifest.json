@@ -1,0 +1,17 @@
+{
+  "name": "HKIA FIDS — 香港國際機場航班看板",
+  "short_name": "HKIA FIDS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -10,11 +10,13 @@
   let isMulti = false;
   let useLiveData = false;
   let controlsHidden = false;
+  let arrivalHall = "Hall A";
   let liveCache = { departures: null, arrivals: null };
 
   const wall = document.getElementById("fids-wall");
   const previewBar = document.querySelector(".preview-bar");
   const nextPageBtn = document.getElementById("next-page");
+  const hallBtn = document.getElementById("toggle-hall");
   const portraitBtn = document.getElementById("toggle-portrait");
   const multiBtn = document.getElementById("toggle-multi");
   const liveBtn = document.getElementById("toggle-live");
@@ -27,7 +29,8 @@
         langMode,
         isMulti,
         useLiveData,
-        controlsHidden
+        controlsHidden,
+        arrivalHall
       }));
     } catch {}
   }
@@ -45,6 +48,7 @@
       if (typeof p.isMulti === "boolean") isMulti = p.isMulti;
       if (typeof p.useLiveData === "boolean") useLiveData = p.useLiveData;
       if (typeof p.controlsHidden === "boolean") controlsHidden = p.controlsHidden;
+      if (p.arrivalHall === "Hall A" || p.arrivalHall === "Hall B") arrivalHall = p.arrivalHall;
     } catch {}
   }
 
@@ -580,7 +584,7 @@
           ${biCell("Time Now", "現在時間")}
           <span class="time-digits">${getHktTime()}</span>
         </div>
-        <div class="arrival-hall-badge">Hall A</div>
+        <div class="arrival-hall-badge">${arrivalHall}</div>
       </div>
     `;
   }
@@ -731,6 +735,10 @@
     portraitBtn.classList.toggle("active", !isMulti);
     multiBtn.classList.toggle("active", isMulti);
     if (liveBtn) liveBtn.classList.toggle("active", useLiveData);
+    if (hallBtn) {
+      hallBtn.style.display = (isMulti && mode === "arrivals") ? "" : "none";
+      hallBtn.textContent = arrivalHall;
+    }
     if (previewBar) previewBar.classList.toggle("hidden", controlsHidden);
     document.body.classList.toggle("controls-hidden", controlsHidden);
   }
@@ -800,6 +808,15 @@
     controlsBtn.addEventListener("click", () => setControlsHidden(true));
   }
 
+  if (hallBtn) {
+    hallBtn.addEventListener("click", () => {
+      arrivalHall = arrivalHall === "Hall A" ? "Hall B" : "Hall A";
+      savePrefs();
+      syncControlUI();
+      render();
+    });
+  }
+
   wall.addEventListener("dblclick", () => {
     setControlsHidden(!controlsHidden);
   });
@@ -807,6 +824,15 @@
   document.addEventListener("keydown", e => {
     if (e.key === "h" || e.key === "H") {
       setControlsHidden(!controlsHidden);
+    } else if (!isMulti && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const pages = paginatePanels(getActiveRows(), 1);
+      if (pages.length > 1) {
+        page = e.key === "ArrowRight"
+          ? (page + 1) % pages.length
+          : (page - 1 + pages.length) % pages.length;
+        render();
+        triggerPageWipe();
+      }
     }
   });
 
