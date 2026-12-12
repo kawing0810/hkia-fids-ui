@@ -429,12 +429,18 @@
         }
 
         let cityHtml = "";
+        let isLongCity = false;
         if (hasMultiCity) {
           const cObj = row.cities[idx];
-          cityHtml = cObj ? biCell(cObj.en, cObj.zh) : "";
+          if (cObj) {
+            cityHtml = biCell(cObj.en, cObj.zh);
+            isLongCity = (cObj.en || "").length >= 13 || (cObj.zh || "").length >= 6;
+          }
         } else if (isFirst) {
           cityHtml = biCell(row.city.en, row.city.zh);
+          isLongCity = (row.city.en || "").length >= 13 || (row.city.zh || "").length >= 6;
         }
+        const finalCityCls = isLongCity ? `${cityCls} city-long` : cityCls;
 
         const showDayFlip = isFirst && row.dayDate && !wallMarkedNextDay;
         if (showDayFlip) wallMarkedNextDay = true;
@@ -449,7 +455,7 @@
             <td class="time">${timeHtml}</td>
             <td class="${flightCls}">${flightInnerHtml}</td>
             ${isFirst ? aisleCellFirst : aisleCellExtra}
-            <td class="${cityCls}">${cityHtml}</td>
+            <td class="${finalCityCls}">${cityHtml}</td>
             <td class="gate-cell"><div class="gate-box"><span class="gate-text">${isFirst && row.gate ? row.gate : "&nbsp;"}</span></div></td>
             <td class="status">${statusHtml}</td>
           </tr>
@@ -894,8 +900,9 @@
   setInterval(() => {
     if (useLiveData) fetchLiveFlights();
   }, 60000);
+  let lastPageWipeAt = 0;
   setInterval(() => {
-    if (langMode === "auto") {
+    if (langMode === "auto" && Date.now() - lastPageWipeAt > 1600) {
       switchLanguage(currentLang === "zh" ? "en" : "zh");
     }
   }, 10000);
@@ -904,9 +911,10 @@
       const pages = paginatePanels(getActiveRows(), 1);
       if (pages.length > 1) {
         page = (page + 1) % pages.length;
+        lastPageWipeAt = Date.now();
         render();
         triggerPageWipe();
       }
     }
-  }, 20000);
+  }, 25000);
 })();
