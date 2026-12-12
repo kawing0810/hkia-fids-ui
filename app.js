@@ -590,6 +590,7 @@
   }
 
   function render() {
+    syncControlUI();
     wallMarkedNextDay = false;
     const isT1Multi8 = isMulti && mode === "departures-checkin";
     const isT2Multi4 = isMulti && mode === "t2-checkin";
