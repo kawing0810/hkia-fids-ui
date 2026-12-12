@@ -25,6 +25,9 @@ async function fetchJsonSafe(url) {
 
 module.exports = async function handler(req, res) {
   const arrival = req.query?.arrival === "true" ? "true" : "false";
+  const hktHour = new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
+  const isEarlyMorning = hktHour < 3;
+  const yesterday = getHktDateString(-1);
   const today = getHktDateString(0);
   const tomorrow = getHktDateString(1);
 
@@ -33,25 +36,32 @@ module.exports = async function handler(req, res) {
   const urlZh = `${base}?date=${today}&lang=zh_HK&cargo=false&arrival=${arrival}`;
   const urlEnNext = `${base}?date=${tomorrow}&lang=en&cargo=false&arrival=${arrival}`;
   const urlZhNext = `${base}?date=${tomorrow}&lang=zh_HK&cargo=false&arrival=${arrival}`;
+  const urlEnPrev = `${base}?date=${yesterday}&lang=en&cargo=false&arrival=${arrival}`;
+  const urlZhPrev = `${base}?date=${yesterday}&lang=zh_HK&cargo=false&arrival=${arrival}`;
 
   try {
-    const [en, zh, enNext, zhNext] = await Promise.all([
+    const [en, zh, enNext, zhNext, enPrev, zhPrev] = await Promise.all([
       fetchJsonSafe(urlEn),
       fetchJsonSafe(urlZh),
       fetchJsonSafe(urlEnNext),
-      fetchJsonSafe(urlZhNext)
+      fetchJsonSafe(urlZhNext),
+      isEarlyMorning ? fetchJsonSafe(urlEnPrev) : Promise.resolve([]),
+      isEarlyMorning ? fetchJsonSafe(urlZhPrev) : Promise.resolve([])
     ]);
 
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.status(200).json({
+      yesterday: isEarlyMorning ? yesterday : null,
       date: today,
       tomorrow,
       arrival: arrival === "true",
       en,
       zh,
       enNext,
-      zhNext
+      zhNext,
+      enPrev,
+      zhPrev
     });
   } catch (err) {
     res.status(502).json({ error: "Failed to fetch HKIA Open Data" });

@@ -32,6 +32,14 @@ body {
   border-radius: 4px;
 }
 
+.preview-bar.hidden {
+  display: none;
+}
+
+body.controls-hidden {
+  padding-top: 8px;
+}
+
 .p-btn {
   background: #141414;
   color: #cccccc;
@@ -151,6 +159,24 @@ body {
   font-size: clamp(6px, 4.3cqw, 15px);
   font-weight: 600;
   line-height: 1.35;
+}
+
+.poster-mascot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqh;
+}
+
+.poster-mascot-svg {
+  width: 34cqw;
+  height: auto;
+  filter: drop-shadow(0 3px 6px rgba(0, 32, 96, 0.2));
+}
+
+.poster-notice-wet-zh {
+  color: #fef08a;
+  font-weight: 700;
 }
 
 .fids-time-bar.poster-time-bar {
@@ -669,6 +695,10 @@ body {
 }
 
 /* 狀態文字與顏色 */
+.fids-table tbody td.city .bi-en {
+  letter-spacing: -0.015em;
+}
+
 .fids-table tbody td.status {
   padding-left: 4px;
 }

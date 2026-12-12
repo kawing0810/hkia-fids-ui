@@ -1,6 +1,7 @@
 (function () {
   const MAX_LINES_PER_PAGE = 28; // 一般螢幕上限 28 行
   const LAST_PANEL_MAX_LINES = 26; // 第 4 面保留底部藍底「現在時間」列
+  const STORAGE_KEY = "hkia_fids_prefs_v1";
   let mode = "departures";
   let langMode = "en";
   let currentLang = "en";
@@ -8,13 +9,46 @@
   let isPortrait = true;
   let isMulti = false;
   let useLiveData = false;
+  let controlsHidden = false;
   let liveCache = { departures: null, arrivals: null };
 
   const wall = document.getElementById("fids-wall");
+  const previewBar = document.querySelector(".preview-bar");
   const nextPageBtn = document.getElementById("next-page");
   const portraitBtn = document.getElementById("toggle-portrait");
   const multiBtn = document.getElementById("toggle-multi");
   const liveBtn = document.getElementById("toggle-live");
+  const controlsBtn = document.getElementById("toggle-controls");
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        mode,
+        langMode,
+        isMulti,
+        useLiveData,
+        controlsHidden
+      }));
+    } catch {}
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p.mode) mode = p.mode;
+      if (p.langMode) {
+        langMode = p.langMode;
+        currentLang = langMode === "zh" ? "zh" : "en";
+      }
+      if (typeof p.isMulti === "boolean") isMulti = p.isMulti;
+      if (typeof p.useLiveData === "boolean") useLiveData = p.useLiveData;
+      if (typeof p.controlsHidden === "boolean") controlsHidden = p.controlsHidden;
+    } catch {}
+  }
+
+  loadPrefs();
 
   function classifyStatus(enText) {
     const s = (enText || "").toLowerCase();
@@ -154,14 +188,45 @@
     return false;
   }
 
+  function shouldKeepYesterdayRow(row, nowTime, isArrival) {
+    const nowMin = timeToMinutes(nowTime);
+    if (nowMin === null || nowMin >= 180) return false; // 僅凌晨 00:00-02:59 保留前日跨午夜班次
+    const rawEn = (Array.isArray(row.status.en) ? row.status.en.join(" ") : (row.status.en || "")).toLowerCase();
+
+    if (!isArrival) {
+      if (rawEn.startsWith("dep") || rawEn.includes("cancel")) return false;
+      if (row.statusClass === "status-est") {
+        const estMin = timeToMinutes(Array.isArray(row.status.en) ? row.status.en[1] : "");
+        return estMin !== null && estMin < 180 && estMin >= nowMin - 15;
+      }
+      return rawEn.includes("board") || rawEn.includes("final") || rawEn.includes("gate") || rawEn.includes("delay");
+    }
+
+    if (row.statusClass === "status-est") {
+      const estMin = timeToMinutes(Array.isArray(row.status.en) ? row.status.en[1] : "");
+      return estMin !== null && estMin < 180 && estMin >= nowMin - 15;
+    }
+    const actMatch = rawEn.match(/\d{2}:\d{2}/);
+    const actMin = actMatch ? timeToMinutes(actMatch[0]) : null;
+    if (actMin !== null && actMin < 180) {
+      const diff = nowMin - actMin;
+      return diff >= -5 && diff <= 30;
+    }
+    return false;
+  }
+
   function mapLiveResponse(payload, isArrival) {
+    const prevRows = (payload.yesterday && Array.isArray(payload.enPrev) && payload.enPrev.length)
+      ? mapFlightDay(payload.enPrev, payload.zhPrev, payload.yesterday, isArrival, null)
+      : [];
     const todayRows = mapFlightDay(payload.en, payload.zh, payload.date, isArrival, null);
     const nextDateLabel = formatShortDate(payload.tomorrow);
     const nextRows = mapFlightDay(payload.enNext, payload.zhNext, payload.tomorrow, isArrival, nextDateLabel);
     const nowTime = getHktTime();
 
+    const carryoverPrev = prevRows.filter(r => shouldKeepYesterdayRow(r, nowTime, isArrival));
     const upcomingToday = todayRows.filter(r => shouldKeepTodayRow(r, nowTime, isArrival));
-    const combined = [...upcomingToday, ...nextRows];
+    const combined = [...carryoverPrev, ...upcomingToday, ...nextRows];
     return combined.length > 0 ? combined : todayRows;
   }
 
@@ -470,12 +535,23 @@
     return `
       <div class="fids-container portrait poster-screen">
         <div class="poster-body">
+          <div class="poster-mascot-wrap">
+            <svg class="poster-mascot-svg" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="36" r="24" fill="#1d6fe8"/>
+              <ellipse cx="40" cy="40" rx="18" ry="15" fill="#7ec4ff"/>
+              <circle cx="33" cy="34" r="3" fill="#002060"/>
+              <circle cx="47" cy="34" r="3" fill="#002060"/>
+              <path d="M36 42 Q40 46 44 42" stroke="#002060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="26" y="56" width="28" height="14" rx="7" fill="#0044aa"/>
+              <path d="M22 18 Q40 8 58 18" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="poster-hotline-box">
             <div class="poster-hotline-label">機場熱線<br/>Airport Hotline</div>
             <div class="poster-hotline-num">2181 8888</div>
           </div>
           <div class="poster-notice">
-            如發現地面濕滑，<br/>請即通知員工處理。<br/>
+            <span class="poster-notice-wet-zh">如發現地面濕滑，</span><br/>請即通知員工處理。<br/>
             <span style="font-size:0.85em;opacity:0.95;">Inform the staff if the floor is wet.</span>
           </div>
         </div>
@@ -645,12 +721,33 @@
     digits.forEach(el => { el.textContent = t; });
   }
 
+  function syncControlUI() {
+    document.querySelectorAll("[data-mode]").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    document.querySelectorAll("[data-lang]").forEach(b => {
+      b.classList.toggle("active", b.dataset.lang === langMode);
+    });
+    portraitBtn.classList.toggle("active", !isMulti);
+    multiBtn.classList.toggle("active", isMulti);
+    if (liveBtn) liveBtn.classList.toggle("active", useLiveData);
+    if (previewBar) previewBar.classList.toggle("hidden", controlsHidden);
+    document.body.classList.toggle("controls-hidden", controlsHidden);
+  }
+
+  function setControlsHidden(hidden) {
+    controlsHidden = hidden;
+    syncControlUI();
+    savePrefs();
+  }
+
   document.querySelectorAll("[data-mode]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       mode = btn.dataset.mode;
       page = 0;
+      savePrefs();
       render();
       if (useLiveData) fetchLiveFlights();
     });
@@ -661,6 +758,7 @@
       document.querySelectorAll("[data-lang]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       langMode = btn.dataset.lang;
+      savePrefs();
       if (langMode !== "auto") {
         switchLanguage(langMode);
       }
@@ -672,6 +770,7 @@
     isPortrait = true;
     portraitBtn.classList.add("active");
     multiBtn.classList.remove("active");
+    savePrefs();
     render();
   });
 
@@ -679,6 +778,7 @@
     isMulti = true;
     multiBtn.classList.add("active");
     portraitBtn.classList.remove("active");
+    savePrefs();
     render();
   });
 
@@ -686,6 +786,7 @@
     liveBtn.addEventListener("click", () => {
       useLiveData = !useLiveData;
       liveBtn.classList.toggle("active", useLiveData);
+      savePrefs();
       if (useLiveData) {
         fetchLiveFlights();
       } else {
@@ -694,6 +795,20 @@
       }
     });
   }
+
+  if (controlsBtn) {
+    controlsBtn.addEventListener("click", () => setControlsHidden(true));
+  }
+
+  wall.addEventListener("dblclick", () => {
+    setControlsHidden(!controlsHidden);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "h" || e.key === "H") {
+      setControlsHidden(!controlsHidden);
+    }
+  });
 
   if (nextPageBtn) {
     nextPageBtn.addEventListener("click", () => {
@@ -743,7 +858,9 @@
     boxes.forEach(b => { b.className = `date-flip-box ${staticCls} ${cls}`; });
   }
 
+  syncControlUI();
   render();
+  if (useLiveData) fetchLiveFlights();
   setInterval(updateClockDigits, 1000);
   setInterval(stepCodeshareTickers, 4000);
   setInterval(toggleNextDayDate, 5000);
